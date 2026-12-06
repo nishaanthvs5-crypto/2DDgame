@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galleon Capstan: The Lost Treasure</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Top HUD -->
+    <header class="hud-bar" id="hudBar">
+      <div class="hud-group hud-left">
+        <div class="hud-badge level-badge" id="hudLevel">LVL 1 · PIRATE ISLAND</div>
+        <div class="hud-stat" title="Health">
+          <span class="stat-label">HP</span>
+          <span class="hearts" id="hudHearts">♥♥♥</span>
+        </div>
+        <div class="hud-stat" title="Lives">
+          <span class="stat-label">LIVES</span>
+          <span id="hudLives">×3</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="hud-stat coin-stat">
+          <span class="coin-dot"></span>
+          <span id="hudCoins">0/10</span>
+        </div>
+        <div class="hud-stat key-stat" id="hudKeyWrap">
+          <span class="key-icon">🗝️</span>
+          <span id="hudKey">KEY 0/1</span>
+        </div>
+        <div class="hud-stat capstan-stat hidden" id="hudCapstanWrap">
+          <span class="capstan-icon">☸</span>
+          <span id="hudCapstan">0%</span>
+        </div>
+        <div class="hud-stat score-stat">
+          <span class="stat-label">SCORE</span>
+          <span id="hudScore">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button class="hud-btn" id="btnMute" title="Toggle Sound">🔊</button>
+        <button class="hud-btn" id="btnPause" title="Pause (P)">⏸</button>
+        <button class="hud-btn" id="btnRestart" title="Restart Level">↺</button>
+        <button class="hud-btn" id="btnMenu" title="Main Menu">🗺️</button>
+      </div>
+    </header>
+
+    <!-- Main Game Stage -->
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <!-- Objective / Hint Ticker -->
+      <div class="objective-banner hidden" id="objectiveBanner"></div>
+
+      <!-- Main Menu Overlay -->
+      <section class="overlay" id="screenMenu">
+        <div class="panel menu-panel">
+          <div class="skull-crest">☠ ☸ ☠</div>
+          <h1 class="game-title">GALLEON CAPSTAN</h1>
+          <p class="game-subtitle">THE LOST TREASURE</p>
+          <p class="story-text">
+            A brave pirate discovers an ancient treasure map leading beyond dangerous seas.
+            Collect the golden keys, crank the ship's capstan, defeat ruthless buccaneers,
+            and claim the lost treasure across 4 perilous levels!
+          </p>
+
+          <div class="menu-actions">
+            <button class="btn btn-primary" id="btnStartGame">⚔ Start Adventure</button>
+            <button class="btn btn-secondary" id="btnOpenLevels">🗺 Select Level</button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="ctrl-item"><kbd>←</kbd><kbd>→</kbd> Move</div>
+            <div class="ctrl-item"><kbd>Space</kbd> Jump</div>
+            <div class="ctrl-item"><kbd>X</kbd> Attack</div>
+            <div class="ctrl-item"><kbd>E</kbd> Capstan</div>
+            <div class="ctrl-item"><kbd>P</kbd> Pause</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Select Overlay -->
+      <section class="overlay hidden" id="screenLevels">
+        <div class="panel levels-panel">
+          <h2 class="panel-title">SELECT VOYAGE</h2>
+          <div class="level-cards" id="levelCards"></div>
+          <div class="menu-actions">
+            <button class="btn btn-secondary" id="btnBackMenu">← Back</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section class="overlay hidden" id="screenPause">
+        <div class="panel small-panel">
+          <h2 class="panel-title">VOYAGE PAUSED</h2>
+          <p class="panel-desc" id="pauseLevelInfo">Level 1 – Pirate Island</p>
+          <div class="menu-actions vertical">
+            <button class="btn btn-primary" id="btnResume">▶ Resume (P)</button>
+            <button class="btn btn-secondary" id="btnPauseRestart">↺ Restart Level</button>
+            <button class="btn btn-secondary" id="btnPauseLevels">🗺 Level Select</button>
+            <button class="btn btn-danger" id="btnPauseMenu">⚓ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section class="overlay hidden" id="screenLevelClear">
+        <div class="panel small-panel">
+          <div class="crest-gold">★ LEVEL COMPLETE ★</div>
+          <h2 class="panel-title" id="clearTitle">PIRATE ISLAND CLEARED!</h2>
+          <div class="stats-box" id="clearStats"></div>
+          <div class="menu-actions">
+            <button class="btn btn-primary" id="btnNextLevel">Next Level →</button>
+            <button class="btn btn-secondary" id="btnReplayLevel">↺ Replay</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section class="overlay hidden" id="screenGameOver">
+        <div class="panel small-panel">
+          <div class="crest-red">☠ WALKED THE PLANK ☠</div>
+          <h2 class="panel-title">GAME OVER</h2>
+          <p class="panel-desc" id="gameOverReason">Your pirate fell in battle.</p>
+          <div class="stats-box" id="gameOverStats"></div>
+          <div class="menu-actions">
+            <button class="btn btn-primary" id="btnRetry">↺ Retry Level</button>
+            <button class="btn btn-secondary" id="btnGameOverMenu">⚓ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory Overlay -->
+      <section class="overlay hidden" id="screenVictory">
+        <div class="panel menu-panel victory-panel">
+          <div class="crest-gold">♛ LOST TREASURE CLAIMED! ♛</div>
+          <h2 class="panel-title">VICTORY ON THE HIGH SEAS</h2>
+          <p class="story-text">
+            Captain Dreadbeard lies defeated, the ancient capstan turned, and the golden chest
+            bursts open with glittering doubloons and gems! Your legend echoes across every port!
+          </p>
+          <div class="stats-box" id="victoryStats"></div>
+          <div class="menu-actions">
+            <button class="btn btn-primary" id="btnPlayAgain">⚔ Play Again</button>
+            <button class="btn btn-secondary" id="btnVictoryLevels">🗺 Select Level</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Controls Strip (Clickable / Touch Friendly + Quick Legend) -->
+    <footer class="controls-footer">
+      <div class="touch-pad">
+        <button class="pad-btn" data-key="ArrowLeft">◀</button>
+        <button class="pad-btn" data-key="ArrowRight">▶</button>
+      </div>
+      <div class="footer-tip">
+        <span><strong>Move:</strong> ← → (or A/D)</span>
+        <span><strong>Jump:</strong> Space</span>
+        <span><strong>Attack:</strong> X</span>
+        <span><strong>Capstan:</strong> Hold E</span>
+        <span><strong>Pause:</strong> P</span>
+      </div>
+      <div class="touch-pad">
+        <button class="pad-btn action-btn" data-key="KeyE">☸ E</button>
+        <button class="pad-btn action-btn" data-key="KeyX">⚔ X</button>
+        <button class="pad-btn action-btn" data-key="Space">▲ JUMP</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
